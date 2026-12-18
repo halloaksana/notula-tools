@@ -1,0 +1,11 @@
+{
+  "name": "notula-tim",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aplikasi web PWA mobile-first untuk merekam atau mengunggah audio rapat lalu mengubahnya menjadi notulensi terstruktur via Gemini API.",
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@supabase/supabase-js": "^2.49.0"
+  }
+}

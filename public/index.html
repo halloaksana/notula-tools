@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Notula Tim</title>
+  <meta name="theme-color" content="#045C5A" />
+  <meta name="description" content="Rekam rapat (bisa offline) atau unggah audio, lalu ubah otomatis menjadi notulensi terstruktur." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Notula Tim" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --accent: #045C5A;
+      --accent-hover: #034745;
+      --accent-soft: #E6F2F1;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --success: #15803D;
+      --success-soft: #F0FDF4;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(30, 41, 59, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .status-online {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #BBF7D0;
+    }
+
+    .status-online .dot {
+      background: var(--success);
+    }
+
+    .status-offline {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #FDE68A;
+    }
+
+    .status-offline .dot {
+      background: var(--warn);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      white-space: nowrap;
+    }
+
+    .btn-header:hover {
+      border-color: var(--border-strong);
+      background: #F8FAFC;
+    }
+
+    /* Install Banner */
+    .install-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #B7D9D8;
+      color: var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .install-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-install {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-install:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-close-banner {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 5px;
+      cursor: pointer;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 14px;
+    }
+
+    /* Inputs */
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      font-size: 16px; /* Cegah auto-zoom Safari iPhone */
+      font-family: inherit;
+      color: var(--text);
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(4, 92, 90, 0.12);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 48px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #F8FAFC;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #FECACA;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #FEE2E2;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #166534;
+    }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #B7D9D8;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      border-radius: 10px;
+    }
+
+    /* Alert boxes */
+    .alert {
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #FECACA;
+    }
+
+    .alert-info {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #B7D9D8;
+    }
+
+    .alert-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #FDE68A;
+    }
+
+    .alert-success {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #BBF7D0;
+    }
+
+    /* PIN Screen */
+    .pin-screen {
+      max-width: 390px;
+      margin: 44px auto 0;
+      text-align: center;
+    }
+
+    .pin-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(4, 92, 90, 0.18);
+    }
+
+    .pin-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .pin-input {
+      text-align: center;
+      letter-spacing: 0.22em;
+      font-weight: 700;
+      font-size: 20px !important;
+      margin-bottom: 12px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #ECEAE4;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(30, 41, 59, 0.08);
+    }
+
+    /* Recorder */
+    .recorder-box {
+      text-align: center;
+      padding: 10px 4px 4px;
+    }
+
+    .rec-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #CBD5E1;
+    }
+
+    .rec-status.recording {
+      color: var(--danger);
+    }
+
+    .rec-status.recording .rec-dot {
+      background: var(--danger);
+      animation: pulse 1.1s infinite;
+    }
+
+    .rec-status.paused {
+      color: var(--warn);
+    }
+
+    .rec-status.paused .rec-dot {
+      background: var(--warn);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .timer {
+      font-size: 38px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin: 2px 0 12px;
+    }
+
+    /* Level Meter */
+    .meter-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 36px;
+      margin-bottom: 16px;
+    }
+
+    .meter-bar {
+      width: 6px;
+      height: 8px;
+      border-radius: 99px;
+      background: #CBD5E1;
+      transition: height 0.09s ease, background 0.15s ease;
+    }
+
+    .meter-wrap.active .meter-bar {
+      background: var(--accent);
+    }
+
+    .rec-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .rec-controls .btn {
+      flex: 1;
+    }
+
+    .rec-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    /* Upload Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 26px 16px;
+      text-align: center;
+      background: #FAFAF8;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-icon {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .dropzone-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .dropzone-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .upload-tips {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin: 10px 0 0;
+    }
+
+    /* Ready Audio Card */
+    .audio-ready {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .audio-ready-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .audio-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .audio-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    audio {
+      width: 100%;
+      height: 38px;
+      margin-top: 4px;
+    }
+
+    /* Recovery Card */
+    .recovery-card {
+      background: var(--warn-soft);
+      border: 1px solid #FCD34D;
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .recovery-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #92400E;
+      margin: 0 0 4px;
+    }
+
+    .recovery-desc {
+      font-size: 12.5px;
+      color: #92400E;
+      margin: 0 0 8px;
+    }
+
+    .recovery-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .recovery-actions .btn {
+      flex: 1;
+    }
+
+    /* Format Selector */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .mode-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .mode-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      display: block;
+    }
+
+    .mode-card-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .mode-card.active .mode-card-sub {
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    /* Details optional fields */
+    details.context-details {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+
+    details.context-details summary {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
+      padding: 6px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.context-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.context-details[open] summary {
+      margin-bottom: 8px;
+    }
+
+    /* Sticky Action Bar */
+    .sticky-cta {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background: linear-gradient(to top, var(--bg) 72%, rgba(247, 246, 242, 0));
+      padding: 12px 0 calc(8px + env(safe-area-inset-bottom));
+    }
+
+    /* Progress Steps */
+    .steps-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .step-item.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .step-item.done {
+      color: var(--success);
+    }
+
+    .step-item.error {
+      color: var(--danger);
+    }
+
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #E2E8F0;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .step-item.active .step-badge {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .step-item.done .step-badge {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .step-item.error .step-badge {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.2s ease;
+    }
+
+    /* Rendered Markdown */
+    .result-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-meta strong {
+      color: var(--text);
+    }
+
+    .md-output {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .md-output h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 18px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .md-output h2:first-child {
+      margin-top: 0;
+    }
+
+    .md-output h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 14px 0 6px;
+    }
+
+    .md-output p {
+      margin: 0 0 10px;
+    }
+
+    .md-output ul {
+      margin: 0 0 12px;
+      padding-left: 20px;
+    }
+
+    .md-output li {
+      margin-bottom: 5px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 10px 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .md-output table {
+      width: 100%;
+      min-width: 320px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .md-output th,
+    .md-output td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .md-output th {
+      background: #F1F5F9;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .md-output tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Result Action Buttons */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .action-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    /* History Modal / Drawer */
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 9px;
+      background: #FAFAF8;
+    }
+
+    .history-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .history-item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .history-item-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #1E293B;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .row-gap {
+      display: flex;
+      gap: 8px;
+    }
+
+    .row-gap .btn {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LAYAR KUNCI PIN -->
+    <section id="pinView" class="pin-screen hidden" aria-label="Masuk dengan PIN Tim">
+      <img src="/icons/icon-192.png" alt="Logo Notula Tim" class="pin-logo" />
+      <h1 class="pin-title">Notula Tim</h1>
+      <p class="card-subtitle">Masukkan PIN Tim untuk membuka perekam dan penyusun notulensi otomatis.</p>
+      <div class="card">
+        <div id="pinError" class="alert alert-error hidden"></div>
+        <form id="pinForm">
+          <div class="field-group">
+            <label for="pinInput" class="field-label" style="text-align:left;">PIN Tim</label>
+            <input id="pinInput" class="pin-input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••" required />
+          </div>
+          <button id="pinSubmitBtn" type="submit" class="btn btn-primary btn-block">Masuk</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- APLIKASI UTAMA -->
+    <div id="mainApp" class="hidden">
+      <header class="app-header">
+        <div class="brand">
+          <img src="/icons/icon-192.png" alt="Notula Tim" class="brand-icon" />
+          <span class="brand-title">Notula Tim</span>
+          <span id="networkBadge" class="status-badge status-online">
+            <span class="dot"></span>
+            <span id="networkText">Online</span>
+          </span>
+        </div>
+        <div class="header-actions">
+          <button id="historyBtn" type="button" class="btn-header">Riwayat</button>
+          <button id="lockBtn" type="button" class="btn-header">Kunci</button>
+        </div>
+      </header>
+
+      <!-- Banner Pasang PWA -->
+      <div id="installBanner" class="install-banner hidden">
+        <span id="installBannerText">Pasang Notula Tim di layar utama agar bisa merekam lebih cepat (bisa offline).</span>
+        <div class="install-banner-actions">
+          <button id="installBtn" type="button" class="btn-install hidden">Pasang di Layar Utama</button>
+          <button id="closeInstallBtn" type="button" class="btn-close-banner" aria-label="Tutup banner">&times;</button>
+        </div>
+      </div>
+
+      <!-- Notifikasi Pemulihan Rekaman / Offline -->
+      <div id="recoveryCard" class="recovery-card hidden">
+        <p class="recovery-title">Pulihkan Rekaman Terakhir</p>
+        <p id="recoveryDesc" class="recovery-desc">Ada rekaman tersimpan aman di perangkat Anda.</p>
+        <audio id="recoveryPreview" controls preload="metadata"></audio>
+        <div class="recovery-actions">
+          <button id="recoveryUseBtn" type="button" class="btn btn-primary btn-sm">Gunakan</button>
+          <button id="recoveryDeleteBtn" type="button" class="btn btn-danger btn-sm">Hapus</button>
+        </div>
+      </div>
+
+      <!-- VIEW: INPUT (Rekam / Upload + Konteks) -->
+      <section id="inputView">
+        <div class="card">
+          <div class="tabs" role="tablist">
+            <button id="tabRecord" type="button" class="tab-btn active" role="tab" aria-selected="true">Rekam Langsung</button>
+            <button id="tabUpload" type="button" class="tab-btn" role="tab" aria-selected="false">Upload Audio</button>
+          </div>
+
+          <!-- TAB 1: REKAM LANGSUNG -->
+          <div id="panelRecord">
+            <div id="recErrorBox" class="alert alert-error hidden"></div>
+            <div id="offlineSavedBox" class="alert alert-warn hidden">
+              Rekaman tersimpan aman di perangkat. Sambungkan internet untuk membuat notulensi.
+            </div>
+            <div class="recorder-box">
+              <div id="recStatus" class="rec-status">
+                <span class="rec-dot"></span>
+                <span id="recStatusText">Siap merekam</span>
+              </div>
+              <div id="recTimer" class="timer">00:00:00</div>
+              <div id="levelMeter" class="meter-wrap" aria-hidden="true">
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+              </div>
+              <div class="rec-controls">
+                <button id="recStartBtn" type="button" class="btn btn-primary">Mulai Rekam</button>
+                <button id="recPauseBtn" type="button" class="btn btn-secondary hidden">Jeda</button>
+                <button id="recStopBtn" type="button" class="btn btn-danger hidden">Selesai</button>
+              </div>
+              <p class="rec-hint">Potongan audio otomatis dicadangkan tiap 15 detik agar aman jika layar tertutup.</p>
+            </div>
+          </div>
+
+          <!-- TAB 2: UPLOAD AUDIO -->
+          <div id="panelUpload" class="hidden">
+            <div id="uploadErrorBox" class="alert alert-error hidden"></div>
+            <input id="fileInput" type="file" accept=".m4a,.mp3,.wav,.webm,.ogg,.aac,audio/*" class="hidden" />
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Pilih atau seret file audio">
+              <div class="dropzone-icon">+</div>
+              <div class="dropzone-title">Ketuk untuk pilih file audio</div>
+              <div class="dropzone-sub">Format: .m4a, .mp3, .wav, .webm, .ogg, .aac (maks 48 MB)</div>
+            </div>
+            <p class="upload-tips">
+              Tips rapat di atas 2 jam: rekam dengan perekam bawaan HP (pilih kualitas Standar/Terkompresi agar ukuran di bawah 48 MB), lalu unggah di sini.
+            </p>
+          </div>
+
+          <!-- PREVIEW AUDIO SIAP DIPROSES -->
+          <div id="audioReadyBox" class="audio-ready hidden">
+            <div class="audio-ready-top">
+              <div>
+                <div id="audioReadyName" class="audio-name">Rekaman siap</div>
+                <div id="audioReadyMeta" class="audio-meta">0 MB</div>
+              </div>
+              <button id="clearAudioBtn" type="button" class="btn btn-secondary btn-sm" style="min-height:34px;padding:4px 10px;">Ganti</button>
+            </div>
+            <audio id="audioReadyPlayer" controls preload="metadata"></audio>
+          </div>
+        </div>
+
+        <!-- KARTU KONTEKS RAPAT -->
+        <div class="card">
+          <p class="field-label" style="margin-bottom:8px;">Pilih Format Notulensi</p>
+          <div class="mode-grid" role="radiogroup" aria-label="Format Notulensi">
+            <button type="button" class="mode-card active" data-mode="internal" aria-pressed="true">
+              <span class="mode-card-title">Rapat Internal</span>
+              <span class="mode-card-sub">Keputusan & PIC</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="klien" aria-pressed="false">
+              <span class="mode-card-title">Rapat Klien</span>
+              <span class="mode-card-sub">Kebutuhan & Komitmen</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="brainstorming" aria-pressed="false">
+              <span class="mode-card-title">Brainstorming</span>
+              <span class="mode-card-sub">Ide & Uji Coba</span>
+            </button>
+          </div>
+
+          <details class="context-details">
+            <summary>
+              <span>+ Tambah Judul, Peserta &amp; Istilah Khusus (Opsional)</span>
+            </summary>
+            <div class="field-group">
+              <label for="meetingTitle" class="field-label">Judul Rapat</label>
+              <input id="meetingTitle" type="text" placeholder="Rapat Tim" />
+            </div>
+            <div class="field-group">
+              <label for="meetingDate" class="field-label">Tanggal Rapat</label>
+              <input id="meetingDate" type="date" />
+            </div>
+            <div class="field-group">
+              <label for="meetingParticipants" class="field-label">Daftar Peserta</label>
+              <input id="meetingParticipants" type="text" placeholder="Contoh: Salman, Dilla, Aceng" />
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label for="meetingNotes" class="field-label">Catatan / Istilah Khusus</label>
+              <textarea id="meetingNotes" placeholder="Bantu AI mengeja nama produk, brand, atau singkatan tim Anda"></textarea>
+            </div>
+          </details>
+        </div>
+
+        <!-- Sticky CTA Buat Notulensi -->
+        <div id="stickyCtaBar" class="sticky-cta hidden">
+          <button id="generateBtn" type="button" class="btn btn-primary btn-block">Buat Notulensi</button>
+        </div>
+      </section>
+
+      <!-- VIEW: PROSES 4 LANGKAH -->
+      <section id="progressView" class="hidden">
+        <div class="card">
+          <h2 class="card-title">Menyusun Notulensi</h2>
+          <p class="card-subtitle">Mohon tunggu, jangan tutup halaman sampai selesai.</p>
+
+          <ul class="steps-list">
+            <li id="step1" class="step-item">
+              <span class="step-badge">1</span>
+              <div style="flex:1;">
+                <div id="step1Label">Mengunggah audio</div>
+                <div id="uploadProgressWrap" class="progress-bar-track hidden">
+                  <div id="uploadProgressBar" class="progress-bar-fill"></div>
+                </div>
+              </div>
+            </li>
+            <li id="step2" class="step-item">
+              <span class="step-badge">2</span>
+              <div id="step2Label">Menyiapkan AI</div>
+            </li>
+            <li id="step3" class="step-item">
+              <span class="step-badge">3</span>
+              <div id="step3Label">Menyusun notulensi secara real-time</div>
+            </li>
+            <li id="step4" class="step-item">
+              <span class="step-badge">4</span>
+              <div id="step4Label">Menghapus file audio sementara</div>
+            </li>
+          </ul>
+
+          <div id="processErrorBox" class="alert alert-error hidden"></div>
+
+          <div class="row-gap">
+            <button id="cancelProcessBtn" type="button" class="btn btn-danger btn-sm">Batalkan</button>
+            <button id="retryProcessBtn" type="button" class="btn btn-primary btn-sm hidden">Coba Lagi</button>
+            <button id="backToInputBtn" type="button" class="btn btn-secondary btn-sm hidden">Kembali</button>
+          </div>
+        </div>
+
+        <div id="liveStreamCard" class="card hidden">
+          <p class="field-label" style="color:var(--accent);margin-bottom:8px;">Pratinjau Langsung</p>
+          <div id="liveStreamContent" class="md-output"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: HASIL NOTULENSI -->
+      <section id="resultView" class="hidden">
+        <div class="card">
+          <div id="resultMeta" class="result-meta"></div>
+          <div id="resultErrorBox" class="alert alert-error hidden"></div>
+
+          <div id="resultRendered" class="md-output"></div>
+          <textarea id="resultEditor" class="hidden" style="min-height:300px;font-size:14.5px;line-height:1.55;"></textarea>
+
+          <div class="action-grid">
+            <button id="copyRichBtn" type="button" class="btn btn-primary full">Salin Rapi ke Docs</button>
+            <button id="copyMdBtn" type="button" class="btn btn-secondary btn-sm">Salin Teks</button>
+            <button id="editToggleBtn" type="button" class="btn btn-secondary btn-sm">Edit Cepat</button>
+            <button id="shareBtn" type="button" class="btn btn-soft btn-sm hidden">Bagikan</button>
+            <button id="downloadMdBtn" type="button" class="btn btn-secondary btn-sm">Unduh (.md)</button>
+            <button id="exportDocsBtn" type="button" class="btn btn-secondary btn-sm full hidden">Simpan ke Google Docs</button>
+            <a id="openDocsLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm full hidden">Buka Google Docs</a>
+          </div>
+        </div>
+
+        <button id="newMeetingBtn" type="button" class="btn btn-secondary btn-block">Buat Notulensi Baru</button>
+      </section>
+
+      <!-- VIEW: RIWAYAT LOKAL -->
+      <section id="historyView" class="hidden">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <h2 class="card-title" style="margin:0;">Riwayat Notulensi (Lokal)</h2>
+            <button id="closeHistoryBtn" type="button" class="btn-header">Tutup</button>
+          </div>
+          <p class="card-subtitle" style="margin-bottom:12px;">Menyimpan hingga 10 notulensi terakhir di perangkat ini (tanpa file audio).</p>
+          <div id="historyList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // KONSTANTA & STATE
+      // ============================================================
+      const MAX_UPLOAD_BYTES = 48 * 1024 * 1024;
+      const ALLOWED_EXTS = ['m4a', 'mp3', 'wav', 'webm', 'ogg', 'aac'];
+      const STORAGE_PIN_KEY = 'notula_tim_pin';
+      const STORAGE_DOCS_KEY = 'notula_tim_docs_configured';
+      const STORAGE_HISTORY_KEY = 'notula_tim_history';
+      const STORAGE_BANNER_DISMISSED = 'notula_tim_install_dismissed';
+      const IDB_NAME = 'notula-tim-db';
+      const IDB_VERSION = 1;
+      const IDB_STORE = 'recordings';
+
+      const MODE_LABELS = {
+        internal: 'Rapat Internal',
+        klien: 'Rapat Klien',
+        brainstorming: 'Brainstorming'
+      };
+
+      const state = {
+        pin: '',
+        docsConfigured: false,
+        mode: 'internal',
+        activeAudioBlob: null,
+        activeAudioName: '',
+        activeAudioMime: '',
+        activeAudioExt: '',
+        activeAudioUrl: '',
+        fromRecovery: false,
+        // Recorder
+        mediaRecorder: null,
+        mediaStream: null,
+        recState: 'idle', // idle | recording | paused
+        recStartTs: 0,
+        recAccumulatedMs: 0,
+        recTimerInterval: null,
+        recMimeType: '',
+        recExt: 'webm',
+        chunkIndex: 0,
+        audioCtx: null,
+        analyser: null,
+        meterRaf: null,
+        wakeLock: null,
+        isTogglingRec: false,
+        // Process
+        isProcessing: false,
+        abortController: null,
+        activeXhr: null,
+        activeGeminiFileName: '',
+        // Result
+        currentResult: null, // { id, title, date, participants, mode, markdown, docUrl }
+        isEditing: false,
+        isExportingDocs: false,
+        // PWA
+        deferredInstallPrompt: null,
+        // Recovery
+        recoveryBlob: null,
+        recoveryUrl: '',
+        recoveryMeta: null
+      };
+
+      // ============================================================
+      // HELPER DOM & UTILITAS
+      // ============================================================
+      const $ = (id) => document.getElementById(id);
+
+      const toastEl = $('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '0 KB';
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeReadStorage(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function safeRemoveStorage(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch {}
+      }
+
+      function showView(viewId) {
+        ['inputView', 'progressView', 'resultView', 'historyView'].forEach((id) => {
+          $(id).classList.toggle('hidden', id !== viewId);
+        });
+      }
+
+      function setBoxMessage(el, msg) {
+        if (!msg) {
+          el.textContent = '';
+          el.classList.add('hidden');
+        } else {
+          el.textContent = msg;
+          el.classList.remove('hidden');
+        }
+      }
+
+      function getFileExtension(name) {
+        const parts = String(name || '').toLowerCase().split('.');
+        return parts.length > 1 ? parts.pop().replace(/[^a-z0-9]/g, '') : '';
+      }
+
+      function extFromMime(mime) {
+        const m = String(mime || '').toLowerCase();
+        if (m.includes('mp4') || m.includes('m4a')) return 'm4a';
+        if (m.includes('webm')) return 'webm';
+        if (m.includes('mpeg') || m.includes('mp3')) return 'mp3';
+        if (m.includes('wav')) return 'wav';
+        if (m.includes('ogg')) return 'ogg';
+        if (m.includes('aac')) return 'aac';
+        return 'webm';
+      }
+
+      // ============================================================
+      // INDEXEDDB (BACKUP REKAMAN OFFLINE & ANTI-CRASH)
+      // ============================================================
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            return reject(new Error('IndexedDB tidak didukung browser ini.'));
+          }
+          const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbPutRecord(record) {
+        try {
+          const db = await openDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(record);
+            tx.oncomplete = () => { db.close(); resolve(true); };
+            tx.onerror = () => { db.close(); reject(tx.error); };
+          });
+        } catch (err) {
+          console.warn('IDB put gagal:', err);
+          return false;
+        }
+      }
+
+      async function idbGetAllRecords() {
+        try {
+          const db = await openDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).getAll();
+            req.onsuccess = () => { db.close(); resolve(req.result || []); };
+            req.onerror = () => { db.close(); reject(req.error); };
+          });
+        } catch (err) {
+          console.warn('IDB read gagal:', err);
+          return [];
+        }
+      }
+
+      async function idbClearAll() {
+        try {
+          const db = await openDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = () => { db.close(); resolve(true); };
+            tx.onerror = () => { db.close(); reject(tx.error); };
+          });
+        } catch {
+          return false;
+        }
+      }
+
+      async function checkRecoveryBackup() {
+        const records = await idbGetAllRecords();
+        if (!records.length) return;
+
+        // Urutkan berdasarkan id/timestamp: dukung format final maupun chunk
+        const finalRec = records.find((r) => r.id === 'final' && r.blob);
+        let blob = null;
+        let mime = 'audio/webm';
+        let ext = 'webm';
+        let updatedAt = Date.now();
+        let isOfflineSaved = false;
+
+        if (finalRec) {
+          blob = finalRec.blob;
+          mime = finalRec.mimeType || blob.type || 'audio/webm';
+          ext = finalRec.ext || extFromMime(mime);
+          updatedAt = finalRec.updatedAt || Date.now();
+          isOfflineSaved = Boolean(finalRec.offlineSaved);
+        } else {
+          const chunks = records
+            .filter((r) => typeof r.id === 'string' && r.id.startsWith('chunk-') && r.blob)
+            .sort((a, b) => (a.index || 0) - (b.index || 0));
+          if (!chunks.length) return;
+          mime = chunks[0].mimeType || 'audio/webm';
+          ext = chunks[0].ext || extFromMime(mime);
+          updatedAt = chunks[chunks.length - 1].updatedAt || Date.now();
+          blob = new Blob(chunks.map((c) => c.blob), { type: mime });
+        }
+
+        if (!blob || blob.size === 0) return;
+
+        if (state.recoveryUrl) URL.revokeObjectURL(state.recoveryUrl);
+        state.recoveryBlob = blob;
+        state.recoveryUrl = URL.createObjectURL(blob);
+        state.recoveryMeta = { mime, ext, updatedAt, isOfflineSaved };
+
+        const timeLabel = new Date(updatedAt).toLocaleString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        $('recoveryDesc').textContent = isOfflineSaved
+          ? `Rekaman offline tersimpan (${formatBytes(blob.size)}, ${timeLabel}). Sambungkan internet lalu ketuk Gunakan.`
+          : `Ada cadangan rekaman yang belum selesai diproses (${formatBytes(blob.size)}, ${timeLabel}).`;
+        $('recoveryPreview').src = state.recoveryUrl;
+        $('recoveryCard').classList.remove('hidden');
+      }
+
+      // ============================================================
+      // STATUS JARINGAN & PWA INSTALL
+      // ============================================================
+      function updateNetworkStatus() {
+        const online = navigator.onLine;
+        const badge = $('networkBadge');
+        badge.classList.toggle('status-online', online);
+        badge.classList.toggle('status-offline', !online);
+        $('networkText').textContent = online ? 'Online' : 'Offline';
+      }
+
+      window.addEventListener('online', updateNetworkStatus);
+      window.addEventListener('offline', updateNetworkStatus);
+
+      function isStandalone() {
+        return (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function isIosSafari() {
+        const ua = navigator.userAgent || '';
+        const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+        return isIOS && isSafari;
+      }
+
+      function initInstallBanner() {
+        if (isStandalone() || safeReadStorage(STORAGE_BANNER_DISMISSED, '') === '1') return;
+        if (isIosSafari()) {
+          $('installBannerText').textContent = 'Pasang di iPhone: ketuk ikon Bagikan (Share) lalu pilih Tambah ke Layar Utama.';
+          $('installBtn').classList.add('hidden');
+          $('installBanner').classList.remove('hidden');
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+        if (isStandalone() || safeReadStorage(STORAGE_BANNER_DISMISSED, '') === '1') return;
+        $('installBannerText').textContent = 'Pasang Notula Tim agar cepat dibuka & bisa merekam offline.';
+        $('installBtn').classList.remove('hidden');
+        $('installBanner').classList.remove('hidden');
+      });
+
+      $('installBtn').addEventListener('click', async () => {
+        if (!state.deferredInstallPrompt) return;
+        state.deferredInstallPrompt.prompt();
+        await state.deferredInstallPrompt.userChoice;
+        state.deferredInstallPrompt = null;
+        $('installBanner').classList.add('hidden');
+      });
+
+      $('closeInstallBtn').addEventListener('click', () => {
+        safeWriteStorage(STORAGE_BANNER_DISMISSED, '1');
+        $('installBanner').classList.add('hidden');
+      });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+
+      // ============================================================
+      // LAYAR PIN & OTENTIKASI
+      // ============================================================
+      function unlockApp(pin, docsConfigured) {
+        state.pin = pin;
+        state.docsConfigured = Boolean(docsConfigured);
+        $('pinView').classList.add('hidden');
+        $('mainApp').classList.remove('hidden');
+        if (!$('meetingDate').value) {
+          $('meetingDate').value = todayISO();
+        }
+        updateNetworkStatus();
+        initInstallBanner();
+        checkRecoveryBackup();
+      }
+
+      $('pinForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pin = $('pinInput').value.trim();
+        if (!pin) return;
+
+        const btn = $('pinSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa PIN...';
+        setBoxMessage($('pinError'), '');
+
+        try {
+          const res = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            setBoxMessage($('pinError'), data.error || 'PIN Tim salah. Silakan coba lagi.');
+            return;
+          }
+          safeWriteStorage(STORAGE_PIN_KEY, pin);
+          safeWriteStorage(STORAGE_DOCS_KEY, data.docsConfigured ? '1' : '0');
+          $('pinInput').value = '';
+          unlockApp(pin, data.docsConfigured);
+        } catch {
+          setBoxMessage($('pinError'), 'Tidak dapat menghubungi server. Periksa koneksi internet Anda untuk login pertama kali.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Masuk';
+        }
+      });
+
+      $('lockBtn').addEventListener('click', () => {
+        if (state.recState !== 'idle') {
+          const ok = window.confirm('Rekaman sedang berjalan. Yakin ingin mengunci dan menghentikan sesi?');
+          if (!ok) return;
+          stopRecorderTracks();
+          resetRecorderUI();
+        }
+        if (state.isProcessing) {
+          cancelProcessing();
+        }
+        safeRemoveStorage(STORAGE_PIN_KEY);
+        safeRemoveStorage(STORAGE_DOCS_KEY);
+        state.pin = '';
+        state.docsConfigured = false;
+        $('mainApp').classList.add('hidden');
+        $('pinView').classList.remove('hidden');
+        setBoxMessage($('pinError'), '');
+      });
+
+      // Cek sesi tersimpan saat aplikasi dibuka (mendukung buka offline)
+      function initAuth() {
+        const savedPin = safeReadStorage(STORAGE_PIN_KEY, '');
+        const savedDocs = safeReadStorage(STORAGE_DOCS_KEY, '0') === '1';
+        if (savedPin) {
+          unlockApp(savedPin, savedDocs);
+        } else {
+          $('pinView').classList.remove('hidden');
+          $('mainApp').classList.add('hidden');
+        }
+      }
+
+      // ============================================================
+      // TAB INPUT & FORMAT RAPAT
+      // ============================================================
+      function switchTab(tab) {
+        const isRec = tab === 'record';
+        $('tabRecord').classList.toggle('active', isRec);
+        $('tabRecord').setAttribute('aria-selected', String(isRec));
+        $('tabUpload').classList.toggle('active', !isRec);
+        $('tabUpload').setAttribute('aria-selected', String(!isRec));
+        $('panelRecord').classList.toggle('hidden', !isRec);
+        $('panelUpload').classList.toggle('hidden', isRec);
+      }
+
+      $('tabRecord').addEventListener('click', () => switchTab('record'));
+      $('tabUpload').addEventListener('click', () => switchTab('upload'));
+
+      document.querySelectorAll('.mode-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.mode-card').forEach((c) => {
+            c.classList.remove('active');
+            c.setAttribute('aria-pressed', 'false');
+          });
+          card.classList.add('active');
+          card.setAttribute('aria-pressed', 'true');
+          state.mode = card.dataset.mode;
+        });
+      });
+
+      // ============================================================
+      // AUDIO SIAP PAKAI
+      // ============================================================
+      function setReadyAudio(blob, name, mime, ext, fromRecovery = false) {
+        if (state.activeAudioUrl) {
+          URL.revokeObjectURL(state.activeAudioUrl);
+        }
+        const cleanMime = (mime || blob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+        state.activeAudioBlob = blob;
+        state.activeAudioName = name;
+        state.activeAudioMime = cleanMime;
+        state.activeAudioExt = ext || extFromMime(cleanMime);
+        state.activeAudioUrl = URL.createObjectURL(blob);
+        state.fromRecovery = fromRecovery;
+
+        $('audioReadyName').textContent = name;
+        $('audioReadyMeta').textContent = `${formatBytes(blob.size)} • .${state.activeAudioExt}`;
+        $('audioReadyPlayer').src = state.activeAudioUrl;
+        $('audioReadyBox').classList.remove('hidden');
+        $('stickyCtaBar').classList.remove('hidden');
+      }
+
+      function clearReadyAudio() {
+        if (state.activeAudioUrl) {
+          URL.revokeObjectURL(state.activeAudioUrl);
+          state.activeAudioUrl = '';
+        }
+        state.activeAudioBlob = null;
+        state.activeAudioName = '';
+        state.activeAudioMime = '';
+        state.activeAudioExt = '';
+        state.fromRecovery = false;
+        $('audioReadyPlayer').removeAttribute('src');
+        $('audioReadyBox').classList.add('hidden');
+        $('stickyCtaBar').classList.add('hidden');
+        $('fileInput').value = '';
+        setBoxMessage($('offlineSavedBox'), '');
+        $('offlineSavedBox').classList.add('hidden');
+      }
+
+      $('clearAudioBtn').addEventListener('click', () => {
+        clearReadyAudio();
+      });
+
+      $('recoveryUseBtn').addEventListener('click', () => {
+        if (!state.recoveryBlob || !state.recoveryMeta) return;
+        setReadyAudio(
+          state.recoveryBlob,
+          `Rekaman Pulihan (${new Date(state.recoveryMeta.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })})`,
+          state.recoveryMeta.mime,
+          state.recoveryMeta.ext,
+          true
+        );
+        $('recoveryCard').classList.add('hidden');
+        showToast('Rekaman berhasil dipulihkan');
+      });
+
+      $('recoveryDeleteBtn').addEventListener('click', async () => {
+        await idbClearAll();
+        if (state.recoveryUrl) URL.revokeObjectURL(state.recoveryUrl);
+        state.recoveryBlob = null;
+        state.recoveryUrl = '';
+        state.recoveryMeta = null;
+        $('recoveryCard').classList.add('hidden');
+        showToast('Cadangan rekaman dihapus');
+      });
+
+      // ============================================================
+      // WAKE LOCK & BEFOREUNLOAD
+      // ============================================================
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !state.wakeLock) {
+            state.wakeLock = await navigator.wakeLock.request('screen');
+            state.wakeLock.addEventListener('release', () => {
+              state.wakeLock = null;
+            });
+          }
+        } catch {
+          // Abaikan jika browser menolak Wake Lock (mis. mode hemat daya)
+        }
+      }
+
+      function releaseWakeLock() {
+        if (state.wakeLock) {
+          state.wakeLock.release().catch(() => {});
+          state.wakeLock = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.recState === 'recording') {
+          requestWakeLock();
+        }
+      });
+
+      window.addEventListener('beforeunload', (e) => {
+        if (state.recState === 'recording' || state.recState === 'paused') {
+          e.preventDefault();
+          e.returnValue = 'Rekaman sedang berlangsung. Yakin ingin keluar?';
+          return e.returnValue;
+        }
+      });
+
+      // ============================================================
+      // PEREKAM SUARA (MediaRecorder + Web Audio Analyser + IndexedDB)
+      // ============================================================
+      function pickSupportedMime() {
+        if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) {
+          return { mimeType: '', ext: 'webm' };
+        }
+        const candidates = [
+          { mime: 'audio/webm;codecs=opus', ext: 'webm' },
+          { mime: 'audio/webm', ext: 'webm' },
+          { mime: 'audio/mp4', ext: 'm4a' }
+        ];
+        for (const c of candidates) {
+          if (MediaRecorder.isTypeSupported(c.mime)) {
+            return { mimeType: c.mime, ext: c.ext };
+          }
+        }
+        return { mimeType: '', ext: 'webm' };
+      }
+
+      function startLevelMeter(stream) {
+        const bars = Array.from(document.querySelectorAll('#levelMeter .meter-bar'));
+        const wrap = $('levelMeter');
+        wrap.classList.add('active');
+        try {
+          const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextCls) return;
+          state.audioCtx = new AudioContextCls();
+          const source = state.audioCtx.createMediaStreamSource(stream);
+          state.analyser = state.audioCtx.createAnalyser();
+          state.analyser.fftSize = 64;
+          source.connect(state.analyser);
+          const dataArray = new Uint8Array(state.analyser.frequencyBinCount);
+
+          const draw = () => {
+            if (!state.analyser) return;
+            state.analyser.getByteFrequencyData(dataArray);
+            const active = state.recState === 'recording';
+            bars.forEach((bar, idx) => {
+              const val = active ? (dataArray[idx % dataArray.length] || 0) : 0;
+              const h = active ? Math.max(8, Math.min(34, Math.round(8 + (val / 255) * 26))) : 8;
+              bar.style.height = `${h}px`;
+            });
+            state.meterRaf = requestAnimationFrame(draw);
+          };
+          draw();
+        } catch {
+          // Abaikan jika Web Audio API tidak tersedia
+        }
+      }
+
+      function stopLevelMeter() {
+        if (state.meterRaf) {
+          cancelAnimationFrame(state.meterRaf);
+          state.meterRaf = null;
+        }
+        if (state.audioCtx) {
+          state.audioCtx.close().catch(() => {});
+          state.audioCtx = null;
+        }
+        state.analyser = null;
+        const wrap = $('levelMeter');
+        wrap.classList.remove('active');
+        wrap.querySelectorAll('.meter-bar').forEach((bar) => {
+          bar.style.height = '8px';
+        });
+      }
+
+      function startTimer() {
+        clearInterval(state.recTimerInterval);
+        state.recTimerInterval = setInterval(() => {
+          const current = state.recAccumulatedMs + (state.recState === 'recording' ? Date.now() - state.recStartTs : 0);
+          $('recTimer').textContent = formatDuration(current);
+        }, 250);
+      }
+
+      function stopRecorderTracks() {
+        clearInterval(state.recTimerInterval);
+        stopLevelMeter();
+        releaseWakeLock();
+        if (state.mediaStream) {
+          state.mediaStream.getTracks().forEach((t) => t.stop());
+          state.mediaStream = null;
+        }
+        state.mediaRecorder = null;
+      }
+
+      function resetRecorderUI() {
+        state.recState = 'idle';
+        state.recAccumulatedMs = 0;
+        state.recStartTs = 0;
+        state.chunkIndex = 0;
+        $('recTimer').textContent = '00:00:00';
+        $('recStatus').className = 'rec-status';
+        $('recStatusText').textContent = 'Siap merekam';
+        $('recStartBtn').classList.remove('hidden');
+        $('recPauseBtn').classList.add('hidden');
+        $('recPauseBtn').textContent = 'Jeda';
+        $('recStopBtn').classList.add('hidden');
+      }
+
+      let recordedChunks = [];
+
+      $('recStartBtn').addEventListener('click', async () => {
+        if (state.isTogglingRec || state.recState !== 'idle') return;
+        state.isTogglingRec = true;
+        $('recStartBtn').disabled = true;
+        setBoxMessage($('recErrorBox'), '');
+        $('offlineSavedBox').classList.add('hidden');
+
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('Browser ini tidak mendukung perekaman audio. Gunakan tab Upload Audio.');
+          }
+          if (typeof MediaRecorder === 'undefined') {
+            throw new Error('Perekam MediaRecorder tidak tersedia di browser ini. Gunakan tab Upload Audio.');
+          }
+
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              channelCount: 1,
+              echoCancellation: true,
+              noiseSuppression: true
+            }
+          });
+
+          const picked = pickSupportedMime();
+          const options = { audioBitsPerSecond: 24000 };
+          if (picked.mimeType) options.mimeType = picked.mimeType;
+
+          let recorder;
+          try {
+            recorder = new MediaRecorder(stream, options);
+          } catch {
+            // Fallback tanpa opsi kustom untuk kompatibilitas Safari iOS versi lama
+            recorder = new MediaRecorder(stream);
+          }
+
+          state.mediaStream = stream;
+          state.mediaRecorder = recorder;
+          state.recMimeType = recorder.mimeType || picked.mimeType || 'audio/webm';
+          state.recExt = extFromMime(state.recMimeType);
+          state.chunkIndex = 0;
+          recordedChunks = [];
+
+          await idbClearAll();
+          $('recoveryCard').classList.add('hidden');
+
+          recorder.ondataavailable = (event) => {
+            if (event.data && event.data.size > 0) {
+              recordedChunks.push(event.data);
+              const idx = state.chunkIndex++;
+              idbPutRecord({
+                id: `chunk-${idx}`,
+                index: idx,
+                blob: event.data,
+                mimeType: state.recMimeType,
+                ext: state.recExt,
+                updatedAt: Date.now()
+              });
+            }
+          };
+
+          recorder.onerror = () => {
+            setBoxMessage($('recErrorBox'), 'Terjadi gangguan saat merekam. Coba ulangi atau gunakan Upload Audio.');
+            stopRecorderTracks();
+            resetRecorderUI();
+          };
+
+          recorder.onstop = async () => {
+            const finalMime = (state.recMimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+            const finalBlob = new Blob(recordedChunks, { type: finalMime });
+            const durationText = $('recTimer').textContent;
+            const ext = extFromMime(finalMime);
+            const isOffline = !navigator.onLine;
+
+            stopRecorderTracks();
+            resetRecorderUI();
+
+            if (finalBlob.size === 0) {
+              setBoxMessage($('recErrorBox'), 'Rekaman kosong. Pastikan mikrofon tidak sedang dipakai aplikasi lain.');
+              return;
+            }
+
+            if (finalBlob.size > MAX_UPLOAD_BYTES) {
+              setBoxMessage($('recErrorBox'), `Ukuran rekaman (${formatBytes(finalBlob.size)}) melebihi batas 48 MB.`);
+              return;
+            }
+
+            await idbPutRecord({
+              id: 'final',
+              blob: finalBlob,
+              mimeType: finalMime,
+              ext,
+              updatedAt: Date.now(),
+              offlineSaved: isOffline
+            });
+
+            setReadyAudio(finalBlob, `Rekaman Rapat (${durationText})`, finalMime, ext, false);
+            if (isOffline) {
+              $('offlineSavedBox').classList.remove('hidden');
+              showToast('Rekaman tersimpan aman di perangkat');
+            } else {
+              showToast('Rekaman selesai & siap diproses');
+            }
+          };
+
+          // Auto-backup potongan audio ke IndexedDB setiap 15 detik
+          recorder.start(15000);
+          state.recState = 'recording';
+          state.recAccumulatedMs = 0;
+          state.recStartTs = Date.now();
+
+          $('recStatus').className = 'rec-status recording';
+          $('recStatusText').textContent = 'Merekam...';
+          $('recStartBtn').classList.add('hidden');
+          $('recPauseBtn').classList.remove('hidden');
+          $('recStopBtn').classList.remove('hidden');
+
+          startTimer();
+          startLevelMeter(stream);
+          requestWakeLock();
+        } catch (err) {
+          stopRecorderTracks();
+          resetRecorderUI();
+          if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
+            setBoxMessage(
+              $('recErrorBox'),
+              'Izin mikrofon ditolak. Buka pengaturan izin browser Anda untuk mengizinkan mikrofon, lalu coba lagi.'
+            );
+          } else if (err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError') {
+            setBoxMessage(
+              $('recErrorBox'),
+              'Mikrofon tidak ditemukan di perangkat ini. Anda tetap bisa menggunakan tab Upload Audio.'
+            );
+          } else {
+            setBoxMessage($('recErrorBox'), err?.message || 'Tidak dapat memulai rekaman mikrofon.');
+          }
+        } finally {
+          $('recStartBtn').disabled = false;
+          state.isTogglingRec = false;
+        }
+      });
+
+      $('recPauseBtn').addEventListener('click', () => {
+        if (state.isTogglingRec || !state.mediaRecorder) return;
+        state.isTogglingRec = true;
+        try {
+          if (state.recState === 'recording') {
+            state.mediaRecorder.pause();
+            state.recAccumulatedMs += Date.now() - state.recStartTs;
+            state.recState = 'paused';
+            $('recStatus').className = 'rec-status paused';
+            $('recStatusText').textContent = 'Dijeda';
+            $('recPauseBtn').textContent = 'Lanjut';
+          } else if (state.recState === 'paused') {
+            state.mediaRecorder.resume();
+            state.recStartTs = Date.now();
+            state.recState = 'recording';
+            $('recStatus').className = 'rec-status recording';
+            $('recStatusText').textContent = 'Merekam...';
+            $('recPauseBtn').textContent = 'Jeda';
+            requestWakeLock();
+          }
+        } catch {
+          showToast('Browser tidak mendukung jeda rekaman');
+        } finally {
+          setTimeout(() => { state.isTogglingRec = false; }, 200);
+        }
+      });
+
+      $('recStopBtn').addEventListener('click', () => {
+        if (state.isTogglingRec || !state.mediaRecorder || state.recState === 'idle') return;
+        state.isTogglingRec = true;
+        $('recStopBtn').disabled = true;
+        try {
+          if (state.mediaRecorder.state !== 'inactive') {
+            state.mediaRecorder.stop();
+          }
+        } catch {
+          stopRecorderTracks();
+          resetRecorderUI();
+        } finally {
+          setTimeout(() => {
+            $('recStopBtn').disabled = false;
+            state.isTogglingRec = false;
+          }, 300);
+        }
+      });
+
+      // ============================================================
+      // UPLOAD FILE AUDIO
+      // ============================================================
+      function handleSelectedFile(file) {
+        setBoxMessage($('uploadErrorBox'), '');
+        if (!file) return;
+
+        const ext = getFileExtension(file.name);
+        const mime = (file.type || '').toLowerCase();
+        const validMime = mime.startsWith('audio/') || mime === 'video/webm';
+        const validExt = ALLOWED_EXTS.includes(ext);
+
+        if (!validMime && !validExt) {
+          setBoxMessage(
+            $('uploadErrorBox'),
+            'Format file tidak didukung. Pilih file audio: .m4a, .mp3, .wav, .webm, .ogg, atau .aac.'
+          );
+          return;
+        }
+
+        if (file.size <= 0) {
+          setBoxMessage($('uploadErrorBox'), 'File audio kosong (0 byte). Silakan pilih file lain.');
+          return;
+        }
+
+        if (file.size > MAX_UPLOAD_BYTES) {
+          setBoxMessage(
+            $('uploadErrorBox'),
+            `Ukuran file terlalu besar (${formatBytes(file.size)}). Batas maksimal adalah 48 MB.`
+          );
+          return;
+        }
+
+        const safeMime = validMime ? mime : (ext === 'm4a' ? 'audio/mp4' : `audio/${ext}`);
+        setReadyAudio(file, file.name, safeMime, validExt ? ext : extFromMime(safeMime), false);
+        showToast('File audio siap diproses');
+      }
+
+      const dropzone = $('dropzone');
+      dropzone.addEventListener('click', () => $('fileInput').click());
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          $('fileInput').click();
+        }
+      });
+
+      $('fileInput').addEventListener('change', (e) => {
+        handleSelectedFile(e.target.files?.[0]);
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('dragover');
+        });
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        handleSelectedFile(file);
+      });
+
+      // ============================================================
+      // PARSER MARKDOWN AMAN (XSS-SAFE + TABEL RESPONSIF)
+      // ============================================================
+      function formatInlineMarkdown(escapedText) {
+        return escapedText.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      }
+
+      function renderMarkdownSafe(md) {
+        const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+        let html = '';
+        let inList = false;
+        let inTable = false;
+        let tableHeaderDone = false;
+
+        const closeList = () => {
+          if (inList) {
+            html += '</ul>';
+            inList = false;
+          }
+        };
+
+        const closeTable = () => {
+          if (inTable) {
+            html += '</tbody></table></div>';
+            inTable = false;
+            tableHeaderDone = false;
+          }
+        };
+
+        const isTableSeparator = (line) => /^\|?[\s:-]+\|[\s|:-]*$/.test(line.trim());
+
+        for (let i = 0; i < lines.length; i++) {
+          const rawLine = lines[i];
+          const trimmed = rawLine.trim();
+
+          if (!trimmed) {
+            closeList();
+            closeTable();
+            continue;
+          }
+
+          // Tabel Markdown
+          if (trimmed.includes('|') && (trimmed.startsWith('|') || (i + 1 < lines.length && isTableSeparator(lines[i + 1])))) {
+            closeList();
+            const cells = trimmed
+              .replace(/^\|/, '')
+              .replace(/\|$/, '')
+              .split('|')
+              .map((c) => formatInlineMarkdown(escapeHtml(c.trim())));
+
+            if (!inTable) {
+              html += '<div class="table-wrap"><table><thead><tr>';
+              cells.forEach((c) => { html += `<th>${c}</th>`; });
+              html += '</tr></thead><tbody>';
+              inTable = true;
+              tableHeaderDone = true;
+              if (i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+                i++; // lewati baris separator ---
+              }
+              continue;
+            }
+
+            if (isTableSeparator(trimmed)) continue;
+
+            if (tableHeaderDone) {
+              html += '<tr>';
+              cells.forEach((c) => { html += `<td>${c}</td>`; });
+              html += '</tr>';
+              continue;
+            }
+          } else {
+            closeTable();
+          }
+
+          // Heading ## dan ###
+          if (trimmed.startsWith('### ')) {
+            closeList();
+            html += `<h3>${formatInlineMarkdown(escapeHtml(trimmed.slice(4)))}</h3>`;
+            continue;
+          }
+          if (trimmed.startsWith('## ')) {
+            closeList();
+            html += `<h2>${formatInlineMarkdown(escapeHtml(trimmed.slice(3)))}</h2>`;
+            continue;
+          }
+
+          // Bullet list - atau *
+          if (/^[-*]\s+/.test(trimmed)) {
+            if (!inList) {
+              html += '<ul>';
+              inList = true;
+            }
+            html += `<li>${formatInlineMarkdown(escapeHtml(trimmed.replace(/^[-*]\s+/, '')))}</li>`;
+            continue;
+          }
+
+          closeList();
+          html += `<p>${formatInlineMarkdown(escapeHtml(trimmed))}</p>`;
+        }
+
+        closeList();
+        closeTable();
+        return html;
+      }
+
+      // ============================================================
+      // PROSES 4 LANGKAH (UPLOAD -> PREPARE/POLL -> STREAM -> CLEANUP)
+      // ============================================================
+      function setStepState(num, status, labelText) {
+        const el = $(`step${num}`);
+        el.classList.remove('active', 'done', 'error');
+        if (status) el.classList.add(status);
+        const badge = el.querySelector('.step-badge');
+        badge.textContent = status === 'done' ? '✓' : status === 'error' ? '!' : String(num);
+        if (labelText) $(`step${num}Label`).textContent = labelText;
+      }
+
+      function uploadWithProgress(signedUrl, blob, mimeType, onProgress) {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          state.activeXhr = xhr;
+          xhr.open('PUT', signedUrl, true);
+          if (mimeType) {
+            xhr.setRequestHeader('Content-Type', mimeType);
+          }
+
+          xhr.upload.onprogress = (evt) => {
+            if (evt.lengthComputable && typeof onProgress === 'function') {
+              onProgress(Math.round((evt.loaded / evt.total) * 100));
+            }
+          };
+
+          xhr.onload = () => {
+            state.activeXhr = null;
+            if (xhr.status >= 200 && xhr.status < 300) {
+              resolve();
+            } else {
+              reject(new Error('Unggahan audio ke penyimpanan sementara gagal.'));
+            }
+          };
+
+          xhr.onerror = () => {
+            state.activeXhr = null;
+            reject(new Error('Koneksi terputus saat mengunggah audio.'));
+          };
+
+          xhr.onabort = () => {
+            state.activeXhr = null;
+            const abortErr = new Error('Proses dibatalkan.');
+            abortErr.name = 'AbortError';
+            reject(abortErr);
+          };
+
+          xhr.send(blob);
+        });
+      }
+
+      async function cleanupGeminiFile(fileName) {
+        if (!fileName || !state.pin) return;
+        try {
+          await fetch('/api/check-audio', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-app-pin': state.pin
+            },
+            body: JSON.stringify({ fileName, action: 'delete' })
+          });
+        } catch {}
+      }
+
+      async function cancelProcessing() {
+        if (state.activeXhr) {
+          state.activeXhr.abort();
+          state.activeXhr = null;
+        }
+        if (state.abortController) {
+          state.abortController.abort();
+          state.abortController = null;
+        }
+        if (state.activeGeminiFileName) {
+          const toDelete = state.activeGeminiFileName;
+          state.activeGeminiFileName = '';
+          await cleanupGeminiFile(toDelete);
+        }
+        state.isProcessing = false;
+        $('generateBtn').disabled = false;
+        $('cancelProcessBtn').disabled = false;
+        $('retryProcessBtn').classList.remove('hidden');
+        $('backToInputBtn').classList.remove('hidden');
+        setBoxMessage($('processErrorBox'), 'Proses dibatalkan. Audio Anda masih aman dan siap dicoba lagi.');
+      }
+
+      $('cancelProcessBtn').addEventListener('click', () => {
+        if (!state.isProcessing) return;
+        $('cancelProcessBtn').disabled = true;
+        cancelProcessing();
+      });
+
+      $('backToInputBtn').addEventListener('click', () => {
+        showView('inputView');
+      });
+
+      $('retryProcessBtn').addEventListener('click', () => {
+        startGenerationPipeline();
+      });
+
+      async function apiPost(url, payload, signal) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-app-pin': state.pin
+          },
+          body: JSON.stringify(payload),
+          signal
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          throw new Error(data.error || 'PIN tidak sah atau sesi terkunci.');
+        }
+        if (!res.ok) {
+          throw new Error(data.error || 'Terjadi gangguan pada server.');
+        }
+        return data;
+      }
+
+      async function startGenerationPipeline() {
+        if (state.isProcessing || !state.activeAudioBlob) return;
+
+        if (!navigator.onLine) {
+          showToast('Anda sedang offline. Sambungkan internet untuk membuat notulensi.');
+          return;
+        }
+
+        state.isProcessing = true;
+        state.activeGeminiFileName = '';
+        state.abortController = new AbortController();
+        const signal = state.abortController.signal;
+
+        $('generateBtn').disabled = true;
+        $('cancelProcessBtn').disabled = false;
+        $('cancelProcessBtn').classList.remove('hidden');
+        $('retryProcessBtn').classList.add('hidden');
+        $('backToInputBtn').classList.add('hidden');
+        setBoxMessage($('processErrorBox'), '');
+        $('liveStreamCard').classList.add('hidden');
+        $('liveStreamContent').innerHTML = '';
+
+        setStepState(1, 'active', 'Mengunggah audio (0%)');
+        setStepState(2, '', 'Menyiapkan AI');
+        setStepState(3, '', 'Menyusun notulensi secara real-time');
+        setStepState(4, '', 'Menghapus file audio sementara');
+        $('uploadProgressWrap').classList.remove('hidden');
+        $('uploadProgressBar').style.width = '0%';
+
+        showView('progressView');
+
+        const title = $('meetingTitle').value.trim() || 'Rapat Tim';
+        const date = $('meetingDate').value || todayISO();
+        const participants = $('meetingParticipants').value.trim();
+        const notes = $('meetingNotes').value.trim();
+        const mode = state.mode;
+
+        try {
+          // LANGKAH 1: Minta Signed URL & Upload ke Supabase
+          const uploadInfo = await apiPost(
+            '/api/upload-url',
+            {
+              fileSize: state.activeAudioBlob.size,
+              mimeType: state.activeAudioMime,
+              ext: state.activeAudioExt
+            },
+            signal
+          );
+
+          await uploadWithProgress(
+            uploadInfo.signedUrl,
+            state.activeAudioBlob,
+            state.activeAudioMime,
+            (pct) => {
+              $('uploadProgressBar').style.width = `${pct}%`;
+              $('step1Label').textContent = `Mengunggah audio (${pct}%)`;
+            }
+          );
+
+          $('uploadProgressBar').style.width = '100%';
+          setStepState(1, 'done', 'Audio berhasil diunggah');
+
+          // LANGKAH 2: Transfer ke Gemini Files API & polling status
+          setStepState(2, 'active', 'Mengirim audio ke AI...');
+          const prepared = await apiPost(
+            '/api/prepare-audio',
+            {
+              path: uploadInfo.path,
+              mimeType: state.activeAudioMime
+            },
+            signal
+          );
+
+          state.activeGeminiFileName = prepared.fileName;
+
+          let fileState = 'PROCESSING';
+          const maxPolls = 60;
+          for (let attempt = 0; attempt < maxPolls; attempt++) {
+            if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+            const statusRes = await apiPost(
+              '/api/check-audio',
+              { fileName: prepared.fileName, action: 'status' },
+              signal
+            );
+            fileState = statusRes.state || 'PROCESSING';
+            if (fileState === 'ACTIVE') break;
+            if (fileState === 'FAILED') {
+              throw new Error('AI gagal memproses file audio ini. Coba konversi ke .mp3 atau .m4a.');
+            }
+            $('step2Label').textContent = `Menyiapkan AI (${attempt + 1})...`;
+            await new Promise((r) => setTimeout(r, 3000));
+          }
+
+          if (fileState !== 'ACTIVE') {
+            throw new Error('Waktu tunggu pemrosesan audio di AI habis. Silakan coba lagi.');
+          }
+
+          setStepState(2, 'done', 'AI siap menyusun notulensi');
+
+          // LANGKAH 3: Streaming notulensi real-time
+          setStepState(3, 'active', 'Menyusun notulensi secara real-time...');
+          $('liveStreamCard').classList.remove('hidden');
+
+          const genRes = await fetch('/api/generate-notes', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-app-pin': state.pin
+            },
+            body: JSON.stringify({
+              fileName: prepared.fileName,
+              fileUri: prepared.fileUri,
+              mimeType: prepared.mimeType || state.activeAudioMime,
+              title,
+              date,
+              participants,
+              mode,
+              notes
+            }),
+            signal
+          });
+
+          if (!genRes.ok) {
+            const errJson = await genRes.json().catch(() => ({}));
+            throw new Error(errJson.error || 'Gagal menyusun notulensi.');
+          }
+
+          const reader = genRes.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let fullMarkdown = '';
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            const chunk = decoder.decode(value, { stream: true });
+            fullMarkdown += chunk;
+            $('liveStreamContent').innerHTML = renderMarkdownSafe(fullMarkdown);
+          }
+
+          fullMarkdown += decoder.decode();
+          // File di Gemini sudah otomatis dihapus di blok finally server
+          state.activeGeminiFileName = '';
+
+          if (!fullMarkdown.trim()) {
+            throw new Error('Notulensi yang diterima kosong. Silakan coba lagi.');
+          }
+
+          setStepState(3, 'done', 'Notulensi selesai disusun');
+
+          // LANGKAH 4: Konfirmasi privasi nol audio
+          setStepState(4, 'done', 'File audio sementara sudah dihapus');
+
+          // Bersihkan backup lokal setelah sukses
+          await idbClearAll();
+          $('recoveryCard').classList.add('hidden');
+          clearReadyAudio();
+
+          const resultObj = {
+            id: String(Date.now()),
+            title,
+            date,
+            participants,
+            mode,
+            markdown: fullMarkdown.trim(),
+            docUrl: ''
+          };
+
+          saveToHistory(resultObj);
+          openResultView(resultObj);
+        } catch (err) {
+          if (err?.name === 'AbortError') {
+            return;
+          }
+          if (state.activeGeminiFileName) {
+            const toDelete = state.activeGeminiFileName;
+            state.activeGeminiFileName = '';
+            await cleanupGeminiFile(toDelete);
+          }
+          const currentStep =
+            $('step1').classList.contains('active') ? 1 :
+            $('step2').classList.contains('active') ? 2 :
+            $('step3').classList.contains('active') ? 3 : 4;
+          setStepState(currentStep, 'error');
+          setBoxMessage($('processErrorBox'), err?.message || 'Proses gagal. Audio Anda tidak hilang, silakan coba lagi.');
+          $('cancelProcessBtn').classList.add('hidden');
+          $('retryProcessBtn').classList.remove('hidden');
+          $('backToInputBtn').classList.remove('hidden');
+        } finally {
+          state.isProcessing = false;
+          state.abortController = null;
+          state.activeXhr = null;
+          $('generateBtn').disabled = false;
+        }
+      }
+
+      $('generateBtn').addEventListener('click', startGenerationPipeline);
+
+      // ============================================================
+      // RIWAYAT LOKAL (MAKS 10 NOTULENSI DI localStorage)
+      // ============================================================
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHistoryList(list) {
+        try {
+          localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
+        } catch {
+          // Tangani QuotaExceededError secara aman
+          try {
+            localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list.slice(0, 5)));
+          } catch {}
+        }
+      }
+
+      function saveToHistory(item) {
+        const list = loadHistory().filter((x) => x.id !== item.id);
+        list.unshift({
+          id: item.id,
+          title: item.title,
+          date: item.date,
+          participants: item.participants || '',
+          mode: item.mode || 'internal',
+          markdown: item.markdown || '',
+          docUrl: item.docUrl || ''
+        });
+        saveHistoryList(list);
+      }
+
+      function renderHistoryList() {
+        const container = $('historyList');
+        const list = loadHistory();
+        if (!list.length) {
+          container.innerHTML = '<p style="font-size:13.5px;color:var(--text-muted);text-align:center;padding:18px 0;">Belum ada riwayat notulensi di perangkat ini.</p>';
+          return;
+        }
+
+        container.innerHTML = '';
+        list.forEach((item) => {
+          const div = document.createElement('div');
+          div.className = 'history-item';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'history-item-title';
+          titleEl.textContent = item.title || 'Rapat Tim';
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'history-item-meta';
+          metaEl.textContent = `${item.date || '-'} • ${MODE_LABELS[item.mode] || 'Rapat Internal'}`;
+
+          const actionsEl = document.createElement('div');
+          actionsEl.className = 'history-item-actions';
+
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'btn btn-primary btn-sm';
+          openBtn.style.minHeight = '36px';
+          openBtn.textContent = 'Buka';
+          openBtn.addEventListener('click', () => openResultView(item));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger btn-sm';
+          delBtn.style.minHeight = '36px';
+          delBtn.textContent = 'Hapus';
+          delBtn.addEventListener('click', () => {
+            const next = loadHistory().filter((x) => x.id !== item.id);
+            saveHistoryList(next);
+            renderHistoryList();
+          });
+
+          actionsEl.appendChild(openBtn);
+          if (item.docUrl) {
+            const link = document.createElement('a');
+            link.href = item.docUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.className = 'btn btn-success btn-sm';
+            link.style.minHeight = '36px';
+            link.textContent = 'Google Docs';
+            actionsEl.appendChild(link);
+          }
+          actionsEl.appendChild(delBtn);
+
+          div.appendChild(titleEl);
+          div.appendChild(metaEl);
+          div.appendChild(actionsEl);
+          container.appendChild(div);
+        });
+      }
+
+      $('historyBtn').addEventListener('click', () => {
+        renderHistoryList();
+        showView('historyView');
+      });
+
+      $('closeHistoryBtn').addEventListener('click', () => {
+        showView('inputView');
+      });
+
+      // ============================================================
+      // LAYAR HASIL & AKSI EKSPOR
+      // ============================================================
+      function buildRichHtmlDocument(resObj) {
+        const metaParts = [
+          `<strong>${escapeHtml(resObj.title || 'Rapat Tim')}</strong>`,
+          `Tanggal: ${escapeHtml(resObj.date || '-')}`,
+          `Format: ${escapeHtml(MODE_LABELS[resObj.mode] || 'Rapat Internal')}`
+        ];
+        if (resObj.participants) {
+          metaParts.push(`Peserta: ${escapeHtml(resObj.participants)}`);
+        }
+        return `<div style="font-family:Arial,sans-serif;font-size:11pt;color:#1E293B;line-height:1.5;">
+          <p style="margin-bottom:12px;">${metaParts.join('<br/>')}</p>
+          ${renderMarkdownSafe(resObj.markdown)}
+        </div>`;
+      }
+
+      function updateDocsButtonUI() {
+        const exportBtn = $('exportDocsBtn');
+        const openLink = $('openDocsLink');
+        const docUrl = state.currentResult?.docUrl || '';
+
+        if (docUrl) {
+          exportBtn.classList.add('hidden');
+          openLink.href = docUrl;
+          openLink.classList.remove('hidden');
+        } else if (state.docsConfigured) {
+          exportBtn.classList.remove('hidden');
+          exportBtn.disabled = state.isExportingDocs;
+          exportBtn.textContent = state.isExportingDocs ? 'Menyimpan ke Google Docs...' : 'Simpan ke Google Docs';
+          openLink.classList.add('hidden');
+        } else {
+          exportBtn.classList.add('hidden');
+          openLink.classList.add('hidden');
+        }
+      }
+
+      function openResultView(resObj) {
+        state.currentResult = { ...resObj };
+        state.isEditing = false;
+        state.isExportingDocs = false;
+        setBoxMessage($('resultErrorBox'), '');
+
+        $('resultMeta').innerHTML = `<strong>${escapeHtml(resObj.title || 'Rapat Tim')}</strong><br/>${escapeHtml(resObj.date || '-')} &bull; ${escapeHtml(MODE_LABELS[resObj.mode] || 'Rapat Internal')}${resObj.participants ? `<br/>Peserta: ${escapeHtml(resObj.participants)}` : ''}`;
+
+        $('resultRendered').innerHTML = renderMarkdownSafe(resObj.markdown);
+        $('resultRendered').classList.remove('hidden');
+        $('resultEditor').value = resObj.markdown;
+        $('resultEditor').classList.add('hidden');
+        $('editToggleBtn').textContent = 'Edit Cepat';
+
+        $('shareBtn').classList.toggle('hidden', !navigator.share);
+        updateDocsButtonUI();
+        showView('resultView');
+      }
+
+      $('copyRichBtn').addEventListener('click', async () => {
+        if (!state.currentResult) return;
+        const htmlContent = buildRichHtmlDocument(state.currentResult);
+        const textContent = state.currentResult.markdown;
+
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            const item = new ClipboardItem({
+              'text/html': new Blob([htmlContent], { type: 'text/html' }),
+              'text/plain': new Blob([textContent], { type: 'text/plain' })
+            });
+            await navigator.clipboard.write([item]);
+            showToast('Disalin rapi! Siap ditempel ke Google Docs / Word.');
+            return;
+          }
+        } catch {}
+
+        // Fallback HTML copy untuk browser lama
+        try {
+          const temp = document.createElement('div');
+          temp.contentEditable = 'true';
+          temp.style.position = 'fixed';
+          temp.style.left = '-9999px';
+          temp.innerHTML = htmlContent;
+          document.body.appendChild(temp);
+          const range = document.createRange();
+          range.selectNodeContents(temp);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          document.execCommand('copy');
+          sel.removeAllRanges();
+          document.body.removeChild(temp);
+          showToast('Disalin rapi! Siap ditempel ke Google Docs / Word.');
+        } catch {
+          showToast('Gagal menyalin otomatis. Gunakan tombol Salin Teks.');
+        }
+      });
+
+      $('copyMdBtn').addEventListener('click', async () => {
+        if (!state.currentResult) return;
+        try {
+          await navigator.clipboard.writeText(state.currentResult.markdown);
+          showToast('Teks Markdown disalin');
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = state.currentResult.markdown;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Teks Markdown disalin');
+        }
+      });
+
+      $('shareBtn').addEventListener('click', async () => {
+        if (!state.currentResult || !navigator.share) return;
+        try {
+          await navigator.share({
+            title: state.currentResult.title || 'Notula Tim',
+            text: `${state.currentResult.title} (${state.currentResult.date})\n\n${state.currentResult.markdown}`
+          });
+        } catch {}
+      });
+
+      $('editToggleBtn').addEventListener('click', () => {
+        if (!state.currentResult) return;
+        if (!state.isEditing) {
+          state.isEditing = true;
+          $('resultEditor').value = state.currentResult.markdown;
+          $('resultRendered').classList.add('hidden');
+          $('resultEditor').classList.remove('hidden');
+          $('editToggleBtn').textContent = 'Simpan Edit';
+        } else {
+          state.isEditing = false;
+          state.currentResult.markdown = $('resultEditor').value.trim();
+          $('resultRendered').innerHTML = renderMarkdownSafe(state.currentResult.markdown);
+          $('resultEditor').classList.add('hidden');
+          $('resultRendered').classList.remove('hidden');
+          $('editToggleBtn').textContent = 'Edit Cepat';
+          saveToHistory(state.currentResult);
+          showToast('Perubahan disimpan');
+        }
+      });
+
+      $('downloadMdBtn').addEventListener('click', () => {
+        if (!state.currentResult) return;
+        const safeName = (state.currentResult.title || 'notula-tim')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+        const fileName = `${safeName || 'notula-tim'}-${state.currentResult.date || todayISO()}.md`;
+        const content = `# ${state.currentResult.title}\n\n- Tanggal: ${state.currentResult.date}\n- Format: ${MODE_LABELS[state.currentResult.mode] || 'Rapat Internal'}\n${state.currentResult.participants ? `- Peserta: ${state.currentResult.participants}\n` : ''}\n${state.currentResult.markdown}\n`;
+        const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      $('exportDocsBtn').addEventListener('click', async () => {
+        if (!state.currentResult || state.isExportingDocs || state.currentResult.docUrl) return;
+        state.isExportingDocs = true;
+        setBoxMessage($('resultErrorBox'), '');
+        updateDocsButtonUI();
+
+        try {
+          const res = await fetch('/api/export-docs', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-app-pin': state.pin
+            },
+            body: JSON.stringify({
+              title: state.currentResult.title,
+              date: state.currentResult.date,
+              participants: state.currentResult.participants,
+              mode: state.currentResult.mode,
+              markdown: state.currentResult.markdown
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success || !data.docUrl) {
+            setBoxMessage($('resultErrorBox'), data.error || 'Gagal menyimpan ke Google Docs.');
+            return;
+          }
+          state.currentResult.docUrl = data.docUrl;
+          saveToHistory(state.currentResult);
+          showToast('Tersimpan ke Google Docs!');
+        } catch {
+          setBoxMessage($('resultErrorBox'), 'Koneksi bermasalah saat menyimpan ke Google Docs.');
+        } finally {
+          state.isExportingDocs = false;
+          updateDocsButtonUI();
+        }
+      });
+
+      $('newMeetingBtn').addEventListener('click', () => {
+        showView('inputView');
+      });
+
+      // Mulai aplikasi
+      initAuth();
+    })();
+  </script>
+</body>
+</html>
