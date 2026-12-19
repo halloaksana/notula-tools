@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notula-tim-v1';
+const CACHE_NAME = 'notula-tim-v2';
 const APP_SHELL = [
   '/',
   '/index.html',

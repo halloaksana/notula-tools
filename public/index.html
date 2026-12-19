@@ -976,6 +976,98 @@
     .row-gap .btn {
       flex: 1;
     }
+
+    /* Mode Layar Gelap (Hemat Baterai OLED & Anti Kepencet) */
+    .dim-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000000;
+      color: #475569;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px calc(32px + env(safe-area-inset-bottom));
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .dim-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748B;
+      margin-bottom: 10px;
+    }
+
+    .dim-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #991B1B;
+    }
+
+    .dim-dot.paused {
+      background: #92400E;
+    }
+
+    .dim-timer {
+      font-size: 46px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      color: #334155;
+      margin: 0 0 18px;
+    }
+
+    .dim-note {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #334155;
+      max-width: 280px;
+      margin: 0 0 38px;
+    }
+
+    .dim-unlock-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 270px;
+      min-height: 54px;
+      border-radius: 999px;
+      border: 1px solid #1E293B;
+      background: #0A0A0A;
+      color: #64748B;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 12px 18px;
+      -webkit-touch-callout: none;
+    }
+
+    .dim-unlock-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: rgba(4, 92, 90, 0.35);
+      pointer-events: none;
+      transition: width 1.2s linear;
+    }
+
+    .dim-unlock-btn.holding .dim-unlock-fill {
+      width: 100%;
+    }
+
+    .dim-unlock-text {
+      position: relative;
+      z-index: 1;
+    }
   </style>
 </head>
 <body>
@@ -1073,6 +1165,7 @@
                 <button id="recPauseBtn" type="button" class="btn btn-secondary hidden">Jeda</button>
                 <button id="recStopBtn" type="button" class="btn btn-danger hidden">Selesai</button>
               </div>
+              <button id="dimModeBtn" type="button" class="btn btn-secondary btn-sm btn-block hidden" style="margin-top:10px;">Mode Layar Gelap (Hemat Baterai)</button>
               <p class="rec-hint">Potongan audio otomatis dicadangkan tiap 15 detik agar aman jika layar tertutup.</p>
             </div>
           </div>
@@ -1233,6 +1326,20 @@
     </div>
   </div>
 
+  <!-- MODE LAYAR GELAP (HEMAT BATERAI OLED) -->
+  <div id="dimOverlay" class="dim-overlay hidden" role="dialog" aria-modal="true" aria-label="Mode layar gelap perekaman">
+    <div class="dim-status">
+      <span id="dimDot" class="dim-dot"></span>
+      <span id="dimStatusText">Merekam...</span>
+    </div>
+    <div id="dimTimer" class="dim-timer">00:00:00</div>
+    <p class="dim-note">Biarkan tetap di layar ini (jangan tekan tombol power HP) agar mikrofon tidak diputus sistem.</p>
+    <button id="dimUnlockBtn" type="button" class="dim-unlock-btn">
+      <span id="dimUnlockFill" class="dim-unlock-fill"></span>
+      <span class="dim-unlock-text">Tahan untuk buka layar</span>
+    </button>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1282,6 +1389,7 @@
         analyser: null,
         meterRaf: null,
         wakeLock: null,
+        isDimmed: false,
         isTogglingRec: false,
         // Process
         isProcessing: false,
@@ -1864,7 +1972,9 @@
         clearInterval(state.recTimerInterval);
         state.recTimerInterval = setInterval(() => {
           const current = state.recAccumulatedMs + (state.recState === 'recording' ? Date.now() - state.recStartTs : 0);
-          $('recTimer').textContent = formatDuration(current);
+          const formatted = formatDuration(current);
+          $('recTimer').textContent = formatted;
+          if (state.isDimmed) $('dimTimer').textContent = formatted;
         }, 250);
       }
 
@@ -1891,6 +2001,8 @@
         $('recPauseBtn').classList.add('hidden');
         $('recPauseBtn').textContent = 'Jeda';
         $('recStopBtn').classList.add('hidden');
+        $('dimModeBtn').classList.add('hidden');
+        exitDimMode();
       }
 
       let recordedChunks = [];
@@ -2010,6 +2122,7 @@
           $('recStartBtn').classList.add('hidden');
           $('recPauseBtn').classList.remove('hidden');
           $('recStopBtn').classList.remove('hidden');
+          $('dimModeBtn').classList.remove('hidden');
 
           startTimer();
           startLevelMeter(stream);
@@ -2047,6 +2160,8 @@
             $('recStatus').className = 'rec-status paused';
             $('recStatusText').textContent = 'Dijeda';
             $('recPauseBtn').textContent = 'Lanjut';
+            $('dimStatusText').textContent = 'Dijeda';
+            $('dimDot').classList.add('paused');
           } else if (state.recState === 'paused') {
             state.mediaRecorder.resume();
             state.recStartTs = Date.now();
@@ -2054,6 +2169,8 @@
             $('recStatus').className = 'rec-status recording';
             $('recStatusText').textContent = 'Merekam...';
             $('recPauseBtn').textContent = 'Jeda';
+            $('dimStatusText').textContent = 'Merekam...';
+            $('dimDot').classList.remove('paused');
             requestWakeLock();
           }
         } catch {
@@ -2887,6 +3004,56 @@
       $('newMeetingBtn').addEventListener('click', () => {
         showView('inputView');
       });
+
+      // ============================================================
+      // MODE LAYAR GELAP (HEMAT BATERAI OLED & ANTI KEPENCET)
+      // ============================================================
+      let dimUnlockTimer = null;
+
+      function enterDimMode() {
+        if (state.recState === 'idle') return;
+        state.isDimmed = true;
+        $('dimTimer').textContent = $('recTimer').textContent;
+        $('dimStatusText').textContent = state.recState === 'paused' ? 'Dijeda' : 'Merekam...';
+        $('dimDot').classList.toggle('paused', state.recState === 'paused');
+        $('dimOverlay').classList.remove('hidden');
+        // Hentikan animasi level meter saat layar gelap agar CPU/GPU lebih hemat baterai
+        stopLevelMeter();
+      }
+
+      function exitDimMode() {
+        clearTimeout(dimUnlockTimer);
+        dimUnlockTimer = null;
+        $('dimUnlockBtn').classList.remove('holding');
+        if (!state.isDimmed) return;
+        state.isDimmed = false;
+        $('dimOverlay').classList.add('hidden');
+        if (state.mediaStream && state.recState !== 'idle') {
+          startLevelMeter(state.mediaStream);
+        }
+      }
+
+      $('dimModeBtn').addEventListener('click', enterDimMode);
+
+      const startHoldUnlock = (e) => {
+        if (e) e.preventDefault();
+        clearTimeout(dimUnlockTimer);
+        $('dimUnlockBtn').classList.add('holding');
+        dimUnlockTimer = setTimeout(() => {
+          exitDimMode();
+        }, 1200);
+      };
+
+      const cancelHoldUnlock = () => {
+        clearTimeout(dimUnlockTimer);
+        dimUnlockTimer = null;
+        $('dimUnlockBtn').classList.remove('holding');
+      };
+
+      $('dimUnlockBtn').addEventListener('pointerdown', startHoldUnlock);
+      $('dimUnlockBtn').addEventListener('pointerup', cancelHoldUnlock);
+      $('dimUnlockBtn').addEventListener('pointerleave', cancelHoldUnlock);
+      $('dimUnlockBtn').addEventListener('pointercancel', cancelHoldUnlock);
 
       // Mulai aplikasi
       initAuth();
